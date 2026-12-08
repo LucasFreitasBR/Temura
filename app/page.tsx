@@ -1,180 +1,28 @@
 "use client";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  useLayoutEffect,
-} from "react";
-import {
-  ArrowUpRight,
-  ArrowDown,
-  ArrowRight,
-  Plus,
-  Minus,
-  Menu,
-  X,
-  Check,
-  LoaderCircle,
-} from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
-const services = [
-  {
-    number: "01",
-    title: "Sites &\nLanding pages.",
-    tag: "DESIGN QUE VENDE",
-    text: "Seu Site não existe só para apresentar sua empresa.\nEle precisa trabalhar por ela: Transformar visitas em Interesse, Interesse em Oportunidades e Oportunidades em Negócios.",
-    punchline: "Site é investimento. Todo investimento precisa gerar retorno.",
-    items: [
-      "Estratégia focada em Vendas",
-      "Design Orientado à Negócios",
-      "Conversão & Performance",
-      "Experiência Mobile",
-    ],
-    word: "PERFORMANCE",
-    kind: "web",
-  },
-  {
-    number: "02",
-    title: "Tráfego\npago.",
-    tag: "TRÁFEGO QUE GERA OPORTUNIDADES",
-    text: "O objetivo não é comprar cliques. É gerar oportunidades. Planejamos, mensuramos e otimizamos campanhas para colocar sua empresa diante das Pessoas Certas — com cada decisão orientada por Dados e Resultados.",
-    punchline: "Mídia é investimento. Todo investimento precisa ter propósito de retorno.",
-    items: [
-      "Google & Meta Ads",
-      "Estratégia & segmentação",
-      "Dados & otimização",
-    ],
-    word: "ALCANCE",
-    kind: "ads",
-  },
-  {
-    number: "03",
-    title: "Imagem que\nconta histórias.",
-    tag: "CONTEÚDO QUE APROXIMA",
-    text: "Damos forma ao que torna sua marca única. Captação de fotos e vídeos para apresentar seu negócio, seus produtos e as pessoas por trás dele.",
-    items: [
-      "Captação de fotos & vídeos",
-      "Conteúdo para redes sociais",
-      "Criativos para campanhas",
-    ],
-    word: "CONEXÃO",
-    kind: "film",
-  },
-];
-const questions = [
-  [
-    "Posso contratar apenas um serviço?",
-    "Sim. Podemos criar apenas seu site, cuidar de uma campanha ou produzir fotos e vídeos. Também conectamos as três frentes quando isso faz sentido para o seu momento.",
-  ],
-  [
-    "Como funciona o orçamento?",
-    "Começamos entendendo seu negócio, objetivo e necessidades. Com esse contexto, desenhamos o escopo e enviamos uma proposta com entregas, prazo e investimento.",
-  ],
-  [
-    "Ainda não tenho fotos ou conteúdo. Podemos começar?",
-    "Sim. Organizamos a estrutura e a direção visual primeiro. Depois, podemos planejar a captação e desenvolver os materiais para completar seu projeto.",
-  ],
-  [
-    "O site vai funcionar no celular?",
-    "Sim. A experiência é pensada para celular, tablet e computador, com atenção à leitura, navegação e velocidade.",
-  ],
-];
+// E-mail do aviso de privacidade: definir NEXT_PUBLIC_CONTACT_EMAIL no painel do Netlify.
+const contato = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "[e-mail de contato]";
 
-export default function Home() {
-  const marqueeWrapRef = useRef<HTMLDivElement>(null);
-  const marqueeTrackRef = useRef<HTMLDivElement>(null);
-  const [marqueeReps, setMarqueeReps] = useState(6); // valor inicial seguro pro primeiro paint
-  const root = useRef<HTMLElement>(null);
+export default function Page() {
   const started = useRef(Date.now());
   const key = useRef("");
-  const [menu, setMenu] = useState(false);
-  const [open, setOpen] = useState<number | null>(0);
   const [privacy, setPrivacy] = useState(false);
-  const [status, setStatus] = useState<
-    "idle" | "sending" | "success" | "error"
-  >("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     key.current = crypto.randomUUID();
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        gsap.to(".hero-art", {
-          yPercent: 24,
-          scale: 1.14,
-          rotation: 8,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
-        gsap.to(".hero-title", {
-          y: 110,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
-        gsap.to(".marquee-track", {
-          xPercent: -5,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".marquee",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
-        gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) =>
-          gsap.from(el, {
-            y: 38,
-            opacity: 0,
-            duration: 0.9,
-            ease: "power2.out",
-            scrollTrigger: { trigger: el, start: "top 93%", once: true },
-          }),
-        );
-        gsap.utils.toArray<HTMLElement>(".service-art").forEach((el) =>
-          gsap.fromTo(
-            el,
-            { yPercent: -8 },
-            {
-              yPercent: 8,
-              ease: "none",
-              scrollTrigger: {
-                trigger: el.closest(".service-card"),
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1,
-              },
-            },
-          ),
-        );
-        gsap.to(".statement-word", {
-          xPercent: -12,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".statement",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
-      }, root);
-      return () => ctx.revert();
-    });
-    return () => mm.revert();
+    // animação dos títulos e óleo líquido mexem no DOM, por isso entram só depois da montagem
+    const w = window as unknown as { efeitosV2?: boolean };
+    if (w.efeitosV2) return;
+    w.efeitosV2 = true;
+    for (const src of ["/v2/titulos.js", "/v2/oleo.js"]) {
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = false;
+      document.body.appendChild(s);
+    }
   }, []);
   useEffect(() => {
     if (privacy) dialog.current?.showModal();
@@ -224,571 +72,213 @@ export default function Home() {
     }
   }
   return (
-    <main ref={root} id="inicio">
-      <a className="skip-link" href="#conteudo">
-        Pular para o conteúdo
-      </a>
-      <header className="header">
-        <a href="#inicio" className="logo lockup" aria-label="Temura — início">
-          <img className="brand-symbol" src="/brand/temura-simbolo-branco.png" alt="" width="382" height="480" />
-          <span className="wordmark">temura</span>
-          <span className="reg" aria-hidden="true">®</span>
-        </a>
-        <nav
-          aria-label="Navegação principal"
-          className={menu ? "nav is-open" : "nav"}
-        >
-          <a href="#sobre" onClick={() => setMenu(false)}>
-            O estúdio
-          </a>
-          <a href="#servicos" onClick={() => setMenu(false)}>
-            O que fazemos
-          </a>
-          <a href="#processo" onClick={() => setMenu(false)}>
-            Como fazemos
-          </a>
-          <a className="nav-cta" href="#contato" onClick={() => setMenu(false)}>
-            Vamos conversar <ArrowUpRight size={17} />
-          </a>
+    <>
+      <a className="pular" href="#conteudo">Pular para o conteúdo</a>
+      
+      <header>
+        <a className="marca" href="#conteudo" aria-label="Temura, início"><img src="/brand/temura-simbolo-branco.png" alt="" /><span>temura<sup>®</sup></span></a>
+        <nav aria-label="Principal">
+          <a href="#estudio">O estúdio</a>
+          <a href="#servicos">O que fazemos</a>
+          <a href="#processo">Como fazemos</a>
+          <a className="conversar" href="#contato"><span>Vamos conversar</span><span className="seta" aria-hidden="true">↗&#xFE0E;</span></a>
         </nav>
-        <button
-          className="menu-toggle"
-          aria-label={menu ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={menu}
-          onClick={() => setMenu(!menu)}
-        >
-          {menu ? <X /> : <Menu />}
-        </button>
       </header>
-      <section className="hero" id="conteudo" aria-labelledby="hero-title">
-        <div className="hero-grid" aria-hidden="true" />
-        <div className="hero-meta">
-          <span>
-            <i /> ESTÚDIO CRIATIVO & DIGITAL
-          </span>
-          <span>ESTRATÉGIA. DESIGN. MOVIMENTO.</span>
-        </div>
-        <img
-          className="hero-art"
-          src="/temura-chrome.webp"
-          alt=""
-          fetchPriority="high"
-          width="1536"
-          height="1024"
-        />
-        <div className="hero-content">
-          <h1 className="hero-title" id="hero-title">
-            Sua marca.
-            <br />O próximo
-            <br />
-            <span>movimento.</span>
-          </h1>
-        </div>
-        <div className="hero-bottom">
-          <a href="#sobre" className="scroll-cue">
-            <span className="circle">
-              <ArrowDown size={20} />
-            </span>
-            <span>
-              ROLE PARA
-              <br />
-              DESCOBRIR
-            </span>
-          </a>
-          <div className="hero-description">
-            <p>
-              Conectamos design, tráfego e imagem
-              <br className="desktop-break" /> para transformar presença em
-              possibilidade.
-            </p>
-            <a className="text-link" href="#contato">
-              Vamos criar algo juntos <ArrowUpRight size={19} />
-            </a>
+      
+      <main id="conteudo">
+        <section className="hero">
+          <img className="poca poca-topo" data-oleo="topo" data-sem="11" src="/v2/img/poca-hero-topo.webp" alt="" width="900" height="720" />
+          <img className="poca poca-base" data-oleo="base" data-sem="47" src="/v2/img/poca-hero-base.webp" alt="" width="1600" height="520" />
+          <div className="conteudo">
+            <div className="rotulo">Estúdio criativo &amp; digital</div>
+            <h1>Sua marca.<br />O próximo<br />movimento.</h1>
+            <p>Conectamos design, tráfego e imagem para transformar presença em possibilidade.</p>
+            <a className="botao" href="#contato">Vamos criar algo juntos <span className="seta" aria-hidden="true">↗&#xFE0E;</span></a>
           </div>
-          <span className="hero-index">01 — 05</span>
-        </div>
-      </section>
-      <div className="marquee" aria-hidden="true" ref={marqueeWrapRef}>
-        <div className="marquee-track" ref={marqueeTrackRef}>
-          {Array.from({ length: marqueeReps }).map((_, i) => (
-            <span
-              className="marquee-unit"
-              key={i}
-              style={{ color: "inherit", fontSize: "inherit", margin: 0 }}
-            >
-              ATENÇÃO QUE CONVERTE <span>✳︎</span>
-              MARCAS QUE SÃO ESCOLHIDAS <span>✳︎</span> NEGÓCIOS QUE CRESCEM{" "}
-              <span>✳︎</span>{" "}
-            </span>
-          ))}
-        </div>
-      </div>
-      <section id="sobre" className="about section-pad">
-        <div className="section-label">
-          <span>01 / A TEMURA</span>
-          <span>CRESCIMENTO EXIGE MOVIMENTO.</span>
-        </div>
-        <div className="about-grid">
-          <div className="about-mark" aria-hidden="true">
-            <img
-              src="/brand/temura-logo-vermelho.png"
-              alt=""
-              width="640"
-              height="683"
-              loading="lazy"
-            />
-          </div>
-          <div>
-            <h2 className="reveal">
-              Ajudamos sua empresa
-              <br />a encontrar os movimentos
-              <br />
-              que geram <em>mais negócios.</em>
-            </h2>
-            <div className="about-copy reveal">
-              <p>
-                Somos a Temura. Combinamos marketing, <br />tecnologia e criatividade para transformar<br />presença em oportunidade e atenção em negócio.
-              </p>
-              <p>
-                Para nós, um site, uma campanha ou um conteúdo só fazem sentido
-                quando ajudam sua empresa a avançar.
-              </p>
+          <div className="rotulo contador" aria-hidden="true">01 — 05</div>
+        </section>
+      
+        <section className="secao" id="estudio">
+          <img className="poca poca-esq" data-oleo="esq" data-sem="29" src="/v2/img/poca-secao.webp" alt="" width="760" height="620" loading="lazy" />
+          <div className="conteudo grade">
+            <div>
+              <div className="rotulo">01 / A Temura</div>
+              <div className="rotulo">Crescimento exige movimento.</div>
             </div>
-          <p className="about-conclusao">
-            NÃO BASTA PARECER PROFISSIONAL. SUA PRESENÇA DIGITAL PRECISA GERAR NEGÓCIO.
-          </p>
+            <div>
+              <h2>Ajudamos sua empresa a encontrar os movimentos que geram mais negócios.</h2>
+              <div className="corpo">
+                <p>Somos a Temura. Combinamos marketing, tecnologia e criatividade para transformar presença em oportunidade e atenção em negócio.</p>
+                <p>Para nós, um site, uma campanha ou um conteúdo só fazem sentido quando ajudam sua empresa a avançar.</p>
+              </div>
+              <div className="rotulo fecho">Não basta parecer profissional. Sua presença digital precisa gerar negócio.</div>
+            </div>
           </div>
-        </div>
-      </section>
-      <section id="servicos" className="services section-pad">
-        <div className="section-label">
-          <span>02 / O QUE FAZEMOS</span>
-          <span>TRÊS FRENTES. UMA DIREÇÃO.</span>
-        </div>
-        <div className="section-heading reveal">
-          <h2>
-            Da atenção
-            <br />à <em>ação.</em>
-          </h2>
-          <p>
-            Criamos os pontos de contato<br />que transformam a visibilidade em escolha.
-          </p>
-        </div>
-        <div className="service-stack">
-          {services.map((s) => (
-            <article className={"service-card " + s.kind} key={s.number}>
-              <div className="service-copy">
-                <div className="service-top">
-                  <span>/{s.number}</span>
-                  <span>{s.tag}</span>
-                </div>
-                <h3>
-                  {s.title.split("\n").map((line, i) => (
-                    <span key={i}>
-                      {line}
-                      <br />
-                    </span>
-                  ))}
-                </h3>
-                <p>{s.text.split("\n").map((line, i) => (
-                    <span key={i}>
-                      {line}
-                      <br />
-                    </span>
-                  ))}</p>
-                  <span className="service-punch">{s.punchline}</span>
-                <ul>
-                  {s.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <a
-                  href={"#contato"}
-                  className="text-link"
-                  onClick={() => {
-                    const sel =
-                      document.querySelector<HTMLSelectElement>("#service");
-                    if (sel) sel.value = s.kind;
-                  }}
-                >
-                  Quero saber mais <ArrowUpRight size={20} />
-                </a>
+        </section>
+      
+        <section className="secao" id="servicos">
+          <div className="conteudo">
+            <div className="rotulo">02 / O que fazemos · Três frentes. Uma direção.</div>
+            <h2 style={{ marginTop: 24 }}>Da atenção à ação.</h2>
+            <p className="abre">Criamos os pontos de contato que transformam a visibilidade em escolha.</p>
+      
+            <article className="servico embaixo">
+              <img className="poca poca-dir poca-servico embaixo" data-oleo="dir" data-sem="63" src="/v2/img/poca-secao-dir.webp" alt="" width="760" height="620" loading="lazy" />
+              <div>
+                <div className="rotulo">/01 · Design que vende</div>
+                <h3>Sites &amp; Landing pages.</h3>
+                <p>Seu Site não existe só para apresentar sua empresa. Ele precisa trabalhar por ela: Transformar visitas em Interesse, Interesse em Oportunidades e Oportunidades em Negócios.</p>
+                <p className="destaque">Site é investimento. Todo investimento precisa gerar retorno.</p>
+                <ul className="lista"><li>Estratégia focada em Vendas</li><li>Design Orientado à Negócios</li><li>Conversão &amp; Performance</li><li>Experiência Mobile</li></ul>
+                <a className="saber" href="#contato"><span>Quero saber mais</span><span className="seta" aria-hidden="true">↗&#xFE0E;</span></a>
               </div>
-              <div className="service-visual" aria-hidden="true">
-                <div className="service-art">
-                  {s.kind === "web" ? (
-                    <div className="browser-design">
-                      <div className="browser-bar">
-                        <i />
-                        <i />
-                        <i />
-                        <span>PRESENÇA QUE GERA RESULTADO</span>
-                      </div>
-                      <div className="browser-content">
-                        <span className="mini-brand lockup">
-                          <img className="brand-symbol" src="/brand/temura-simbolo-branco.png" alt="" width="382" height="480" />
-                          <span className="wordmark">temura</span>
-                          <span className="reg" aria-hidden="true">®</span>
-                        </span>
-                        <strong>
-                          FEITO PARA
-                          <br />
-                          <em>GERAR NEGÓCIOS.</em>
-                        </strong>
-                        <div className="mini-line" />
-                        <span>DESIGN COM ESTRATÉGIA. ↗︎</span>
-                      </div>
-                    </div>
-                  ) : s.kind === "ads" ? (
-                    <div className="ads-design">
-                      <span>MÍDIA COM DIREÇÃO</span>
-                      <div className="chart-art">
-                        <div />
-                        <div />
-                        <div />
-                        <div />
-                        <div />
-                      </div>
-                      <strong>
-                        Alcance é o meio
-                        <br />
-                        Resultado é o destino
-                      </strong>
-                      <ArrowUpRight size={100} strokeWidth={1} />
-                    </div>
-                  ) : (
-                    <div className="film-design">
-                      <div className="film-top">
-                        <span>
-                          REC <i />
-                        </span>
-                        <span>TEMURA STUDIO</span>
-                      </div>
-                      <img
-                        src="/temura-chrome.webp"
-                        alt=""
-                        width="1536"
-                        height="1024"
-                        loading="lazy"
-                      />
-                      <div className="film-cross">+</div>
-                      <span className="film-caption">
-                        OUTRO OLHAR.
-                        <br />A SUA ESSÊNCIA.
-                      </span>
-                      <span className="film-bottom">
-                        [ ENQUADRE O EXTRAORDINÁRIO ]
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="visual-caption">
-                  <span>{s.word}</span>
-                  <span>TEMURA / {s.number}</span>
-                </div>
-              </div>
+              <aside className="ficha">
+                <div className="rotulo">Presença que gera resultado</div>
+                <div><strong>Feito para gerar negócios.</strong><div className="rotulo" style={{ marginTop: 18 }}>Design com estratégia.</div></div>
+                <div className="rotulo">Performance · Temura / 01</div>
+              </aside>
             </article>
-          ))}
-        </div>
-      </section>
-      <section id="processo" className="process section-pad">
-        <div className="section-label">
-          <span>03 / COMO FAZEMOS</span>
-          <span>DO SEU MOMENTO AO PRÓXIMO PASSO.</span>
-        </div>
-        <div className="process-grid">
-          <h2 className="reveal">
-            Clareza no caminho.
-            <br />
-            <em>Intenção</em>
-            <br />
-            em cada etapa.
-          </h2>
-          <div className="steps">
-            {[
-              [
-                "Escutar.",
-                "Antes de criar, entendemos. Seu negócio, seu público e o que você quer alcançar.",
-              ],
-              [
-                "Construir.",
-                "Transformamos a estratégia em design, campanhas e conteúdo. Com você por perto.",
-              ],
-              [
-                "Colocar em movimento.",
-                "Publicamos, acompanhamos e identificamos o que pode evoluir. O lançamento é só o começo.",
-              ],
-            ].map(([title, text], i) => (
-              <div className="step reveal" key={title}>
-                <span>0{i + 1}</span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </div>
+      
+            <article className="servico em-cima">
+              <img className="poca poca-dir poca-servico em-cima" data-oleo="dir" data-sem="197" src="/v2/img/poca-secao-dir.webp" alt="" width="760" height="620" loading="lazy" />
+              <div>
+                <div className="rotulo">/02 · Tráfego que gera oportunidades</div>
+                <h3>Tráfego pago.</h3>
+                <p>O objetivo não é comprar cliques. É gerar oportunidades. Planejamos, mensuramos e otimizamos campanhas para colocar sua empresa diante das Pessoas Certas — com cada decisão orientada por Dados e Resultados.</p>
+                <p className="destaque">Mídia é investimento. Todo investimento precisa ter propósito de retorno.</p>
+                <ul className="lista"><li>Google &amp; Meta Ads</li><li>Estratégia &amp; segmentação</li><li>Dados &amp; otimização</li></ul>
+                <a className="saber" href="#contato"><span>Quero saber mais</span><span className="seta" aria-hidden="true">↗&#xFE0E;</span></a>
               </div>
-            ))}
+              <aside className="ficha">
+                <div className="rotulo">Mídia com direção</div>
+                <div><strong>Alcance é o meio</strong><strong style={{ marginTop: 14 }}>Resultado é o destino</strong></div>
+                <div className="rotulo">Alcance · Temura / 02</div>
+              </aside>
+            </article>
+      
+            <article className="servico embaixo">
+              <img className="poca poca-dir poca-servico embaixo" data-oleo="dir" data-sem="223" src="/v2/img/poca-secao-dir.webp" alt="" width="760" height="620" loading="lazy" />
+              <div>
+                <div className="rotulo">/03 · Conteúdo que aproxima</div>
+                <h3>Imagem que conta histórias.</h3>
+                <p>Damos forma ao que torna sua marca única. Captação de fotos e vídeos para apresentar seu negócio, seus produtos e as pessoas por trás dele.</p>
+                <ul className="lista"><li>Captação de fotos &amp; vídeos</li><li>Conteúdo para redes sociais</li><li>Criativos para campanhas</li></ul>
+                <a className="saber" href="#contato"><span>Quero saber mais</span><span className="seta" aria-hidden="true">↗&#xFE0E;</span></a>
+              </div>
+              <aside className="ficha">
+                <div className="rotulo">REC · Temura Studio</div>
+                <div><strong>Outro olhar. A sua essência.</strong><div className="rotulo" style={{ marginTop: 18 }}>[ Enquadre o extraordinário ]</div></div>
+                <div className="rotulo">Conexão · Temura / 03</div>
+              </aside>
+            </article>
           </div>
-        </div>
-      </section>
-      <section className="statement" aria-label="Criatividade com direção">
-        <div className="statement-word" aria-hidden="true">
-          CRIATIVIDADE
-        </div>
-        <div className="statement-inner">
-          <span>
-            MAIS DO MESMO?
-            <br />
-            NÃO É COM A GENTE.
-          </span>
-          <h2>
-            Boas ideias precisam
-            <br />
-            levar a algum lugar.
-          </h2>
-          <a href="#contato" aria-label="Conversar sobre meu projeto">
-            <ArrowUpRight strokeWidth={1} />
-          </a>
-        </div>
-      </section>
-      <section className="faq section-pad">
-        <div className="section-label">
-          <span>04 / SEM COMPLICAÇÃO</span>
-        </div>
-        <div className="faq-grid">
-          <h2 className="reveal">
-            Antes do
-            <br />
-            <em>primeiro oi.</em>
-          </h2>
-          <div>
-            {questions.map(([q, a], i) => (
-              <div className="faq-item" key={q}>
-                <h3>
-                  <button
-                    aria-expanded={open === i}
-                    aria-controls={"answer-" + i}
-                    onClick={() => setOpen(open === i ? null : i)}
-                  >
-                    {q}
-                    {open === i ? <Minus size={20} /> : <Plus size={20} />}
+        </section>
+      
+        <section className="secao" id="processo">
+          <img className="poca poca-esq" data-oleo="esq" data-sem="83" src="/v2/img/poca-secao.webp" alt="" width="760" height="620" loading="lazy" />
+          <div className="conteudo">
+            <div className="rotulo">03 / Como fazemos · Do seu momento ao próximo passo.</div>
+            <h2 style={{ marginTop: 24 }}>Clareza no caminho.<br />Intenção em cada etapa.</h2>
+            <ol className="passos">
+              <li><div className="rotulo">01</div><h3>Escutar.</h3><p>Antes de criar, entendemos. Seu negócio, seu público e o que você quer alcançar.</p></li>
+              <li><div className="rotulo">02</div><h3>Construir.</h3><p>Transformamos a estratégia em design, campanhas e conteúdo. Com você por perto.</p></li>
+              <li><div className="rotulo">03</div><h3>Colocar em movimento.</h3><p>Publicamos, acompanhamos e identificamos o que pode evoluir. O lançamento é só o começo.</p></li>
+            </ol>
+          </div>
+        </section>
+      
+        <section className="secao manifesto">
+          <img className="poca poca-dir" data-oleo="dir" data-sem="101" src="/v2/img/poca-secao-dir.webp" alt="" width="760" height="620" loading="lazy" />
+          <div className="conteudo">
+            <div className="rotulo">Criatividade</div>
+            <h2>Mais do mesmo?<br />Não é com a gente.</h2>
+            <p>Boas ideias precisam levar a algum lugar.</p>
+          </div>
+        </section>
+      
+        <section className="secao" id="duvidas">
+          <img className="poca poca-esq" data-oleo="esq" data-sem="131" src="/v2/img/poca-secao.webp" alt="" width="760" height="620" loading="lazy" />
+          <div className="conteudo grade">
+            <div><div className="rotulo">04 / Sem complicação</div></div>
+            <div>
+              <h2>Antes do primeiro oi.</h2>
+              <details><summary>Posso contratar apenas um serviço?</summary><p>Sim. Podemos criar apenas seu site, cuidar de uma campanha ou produzir fotos e vídeos. Também conectamos as três frentes quando isso faz sentido para o seu momento.</p></details>
+              <details><summary>Como funciona o orçamento?</summary><p>Começamos entendendo seu negócio, objetivo e necessidades. Com esse contexto, desenhamos o escopo e enviamos uma proposta com entregas, prazo e investimento.</p></details>
+              <details><summary>Ainda não tenho fotos ou conteúdo. Podemos começar?</summary><p>Sim. Organizamos a estrutura e a direção visual primeiro. Depois, podemos planejar a captação e desenvolver os materiais para completar seu projeto.</p></details>
+              <details><summary>O site vai funcionar no celular?</summary><p>Sim. A experiência é pensada para celular, tablet e computador, com atenção à leitura, navegação e velocidade.</p></details>
+            </div>
+          </div>
+        </section>
+      
+        <section className="secao ultima" id="contato">
+          <div className="area">
+          <img className="poca poca-esq poca-contato" data-oleo="esq" data-sem="157" src="/v2/img/poca-secao.webp" alt="" width="760" height="620" loading="lazy" />
+          <div className="conteudo grade">
+            <div>
+              <div className="rotulo">05 / Seu próximo movimento</div>
+              <div className="rotulo">Abertos a novas conexões.</div>
+            </div>
+            <div>
+              <h2>Toda grande ideia começa com um oi.</h2>
+              <p className="abre">Conte um pouco sobre o seu momento. Vamos descobrir o que podemos criar juntos.</p>
+              
+              <form onSubmit={submit}>
+                <label>Seu nome *<input name="name" autoComplete="name" required minLength={2} maxLength={100} /></label>
+                <label>Empresa<input name="company" autoComplete="organization" maxLength={120} /></label>
+                <label>E-mail *<input type="email" name="email" autoComplete="email" required maxLength={254} /></label>
+                <label>O que você tem em mente? *
+                  <select name="service" required defaultValue="">
+                    <option value="" disabled>Selecione um serviço</option>
+                    <option value="web">Site ou landing page</option>
+                    <option value="ads">Tráfego pago</option>
+                    <option value="film">Fotos e vídeos</option>
+                    <option value="complete">Quero conectar tudo</option>
+                    <option value="talk">Vamos descobrir juntos</option>
+                  </select>
+                </label>
+                <label className="inteiro">Conte um pouco sobre seu projeto *<textarea name="message" required minLength={10} maxLength={3000} /></label>
+                <label className="armadilha" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+                <label className="inteiro aceite"><input type="checkbox" name="consent" required /><span>Concordo com o uso dos meus dados para responder a este contato, conforme o <button type="button" className="elo" onClick={() => setPrivacy(true)}>aviso de privacidade</button>.</span></label>
+                <div className="inteiro">
+                  <button className="botao" type="submit" disabled={status === "sending" || status === "success"}>
+                    {status === "sending" ? "Enviando" : status === "success" ? "Mensagem recebida" : "Vamos começar"} <span className="seta" aria-hidden="true">↗&#xFE0E;</span>
                   </button>
-                </h3>
-                <div
-                  id={"answer-" + i}
-                  className={
-                    open === i ? "faq-answer is-open" : "faq-answer"
-                  }
-                  inert={open !== i}
-                >
-                  <div className="faq-answer-inner">
-                    <p>{a}</p>
-                  </div>
                 </div>
-              </div>
-            ))}
+                <div className="inteiro retorno" aria-live="polite">
+                  {status === "success"
+                    ? "Obrigado pelo contato! Sua mensagem foi registrada para a Temura retornar pelo e-mail informado."
+                    : status === "error" ? message : ""}
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      </section>
-      <section id="contato" className="contact section-pad">
-        <div className="section-label">
-          <span>05 / SEU PRÓXIMO MOVIMENTO</span>
-          <span>ABERTOS A NOVAS CONEXÕES.</span>
-        </div>
-        <div className="contact-grid">
-          <div>
-            <h2 className="reveal">
-              Toda grande
-              <br />
-              ideia começa
-              <br />
-              com um <em>oi.</em>
-            </h2>
-            <p>
-              Conte um pouco sobre o seu momento.
-              <br />
-              Vamos descobrir o que podemos criar juntos.
-            </p>
-            <ArrowUpRight
-              className="contact-arrow"
-              size={100}
-              strokeWidth={1}
-            />
           </div>
-          <form onSubmit={submit} className="contact-form">
-            <div className="field-pair">
-              <label>
-                Seu nome *
-                <input
-                  name="name"
-                  autoComplete="name"
-                  placeholder="Como podemos te chamar?"
-                  required
-                  minLength={2}
-                  maxLength={100}
-                />
-              </label>
-              <label>
-                Empresa
-                <input
-                  name="company"
-                  autoComplete="organization"
-                  placeholder="Nome da sua marca"
-                  maxLength={120}
-                />
-              </label>
-            </div>
-            <label>
-              E-mail *
-              <input
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="voce@empresa.com.br"
-                required
-                maxLength={254}
-              />
-            </label>
-            <label>
-              O que você tem em mente? *
-              <select name="service" id="service" required defaultValue="">
-                <option value="" disabled>
-                  Selecione um serviço
-                </option>
-                <option value="web">Site ou landing page</option>
-                <option value="ads">Tráfego pago</option>
-                <option value="film">Fotos e vídeos</option>
-                <option value="complete">Quero conectar tudo</option>
-                <option value="talk">Vamos descobrir juntos</option>
-              </select>
-            </label>
-            <label>
-              Conte um pouco sobre seu projeto *
-              <textarea
-                name="message"
-                placeholder="Sua ideia, seu desafio ou o próximo passo da sua marca…"
-                required
-                minLength={10}
-                maxLength={3000}
-                rows={3}
-              />
-            </label>
-            <div className="honeypot" aria-hidden="true">
-              <label>
-                Website
-                <input name="website" tabIndex={-1} autoComplete="off" />
-              </label>
-            </div>
-            <label className="consent">
-              <input type="checkbox" name="consent" required />
-              <span>
-                Concordo com o uso dos meus dados para responder a este contato,
-                conforme o{" "}
-                <button type="button" onClick={() => setPrivacy(true)}>
-                  aviso de privacidade
-                </button>
-                .
-              </span>
-            </label>
-            <button
-              className="submit-button"
-              disabled={status === "sending" || status === "success"}
-              type="submit"
-            >
-              {status === "sending" ? (
-                <>
-                  Enviando <LoaderCircle className="spin" size={21} />
-                </>
-              ) : status === "success" ? (
-                <>
-                  Mensagem recebida <Check size={22} />
-                </>
-              ) : (
-                <>
-                  Vamos começar <ArrowUpRight size={23} />
-                </>
-              )}
-            </button>
-            <div aria-live="polite" className={"form-feedback " + status}>
-              {status === "success"
-                ? "Obrigado pelo contato! Sua mensagem foi registrada para a Temura retornar pelo e-mail informado."
-                : status === "error"
-                  ? message
-                  : ""}
-            </div>
-          </form>
-        </div>
-      </section>
-      <footer className="footer">
-        <div className="footer-top">
-          <a
-            href="#inicio"
-            className="footer-word lockup"
-            aria-label="Temura — voltar ao início"
-          >
-            <img className="brand-symbol" src="/brand/temura-simbolo-branco.png" alt="" width="382" height="480" />
-            <span className="wordmark">temura</span>
-            <span className="reg" aria-hidden="true">®</span>
-          </a>
-          <a href="#inicio" className="back-top" aria-label="Voltar ao início">
-            <ArrowUpRight size={32} />
-          </a>
-        </div>
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} TEMURA. IDEIAS EM MOVIMENTO.</span>
-          <button onClick={() => setPrivacy(true)}>Privacidade</button>
-          <span>FEITO COM INTENÇÃO. NO BRASIL.</span>
-        </div>
-      </footer>
+          <footer>
+            <a className="marca" href="#conteudo" aria-label="Temura, início"><img src="/brand/temura-simbolo-branco.png" alt="" /><span>temura<sup>®</sup></span></a>
+            <div className="rotulo">© {new Date().getFullYear()} Temura. Ideias em movimento.</div>
+            <div className="rotulo"><button type="button" className="elo" onClick={() => setPrivacy(true)}>Privacidade</button></div>
+            <div className="rotulo">Feito com intenção. No Brasil.</div>
+          </footer>
+        </section>
+      </main>
       <dialog
         ref={dialog}
         aria-labelledby="privacy-title"
-        className="privacy-dialog"
         onCancel={() => setPrivacy(false)}
         onClick={(e) => {
           if (e.target === dialog.current) setPrivacy(false);
         }}
       >
-        <button
-          className="dialog-close"
-          autoFocus
-          onClick={() => setPrivacy(false)}
-          aria-label="Fechar aviso de privacidade"
-        >
-          <X />
-        </button>
-        <span className="eyebrow">TEMURA / PRIVACIDADE</span>
-        <h2 id="privacy-title">
-          Seu contato,
-          <br />
-          com cuidado.
-        </h2>
-        <p>
-          O formulário coleta nome, e-mail, empresa (opcional), serviço de
-          interesse e a mensagem para que a Temura possa avaliar a solicitação e
-          retornar o contato.
-        </p>
-        <p>
-          Os dados são armazenados em banco de dados no servidor e não ficam
-          disponíveis publicamente. Não utilizamos este formulário para
-          inscrever você em listas de marketing. Contatos com mais de 180 dias
-          são removidos na próxima limpeza, realizada ao receber um novo envio
-          válido.
-        </p>
-        <p>
-          Usamos um identificador técnico temporário, derivado do endereço de
-          rede, para limitar envios abusivos. Ele expira em 24 horas e é
-          removido na próxima limpeza automática. Este site não instala cookies
-          de publicidade.
-        </p>
-        <p>
-          Para solicitar correção ou exclusão, informe esse pedido pelo
-          formulário usando o mesmo e-mail do contato original. Não envie
-          senhas, documentos ou outros dados sensíveis.
-        </p>
-        <button className="submit-button" onClick={() => setPrivacy(false)}>
-          Entendi <Check size={20} />
-        </button>
+        <button className="fechar" autoFocus onClick={() => setPrivacy(false)} aria-label="Fechar aviso de privacidade">×</button>
+        <span className="rotulo">TEMURA / PRIVACIDADE</span>
+        <h2 id="privacy-title">Seu contato,<br />com cuidado.</h2>
+        <p>O formulário coleta nome, e-mail, empresa (opcional), serviço de interesse e mensagem. Usamos esses dados só para avaliar o seu pedido e responder a você, com o consentimento que você marca antes de enviar.</p>
+        <p>Quem responde por esses dados é a Temura.</p>
+        <p>O seu contato chega à Temura por e-mail e fica guardado na nossa caixa de entrada por 12 meses depois do último contato. Para isso, passa por duas empresas estrangeiras: a Netlify, que hospeda o site, e o Resend, que faz o envio. Não vendemos os seus dados nem usamos este formulário para colocar você em listas de marketing.</p>
+        <p>Este site não instala cookies de publicidade.</p>
+        <p>Você pode pedir acesso, correção ou exclusão dos seus dados, ou retirar o consentimento, escrevendo para {contato}. Não envie senhas, documentos ou dados de saúde pelo formulário.</p>
+        <button className="botao" onClick={() => setPrivacy(false)}>Entendi <span className="seta" aria-hidden="true">✓</span></button>
       </dialog>
-    </main>
+    </>
   );
 }
